@@ -16,7 +16,7 @@ $notifN = $user ? unread_notifications() : 0;
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-<link href="<?= asset('css/style.css') ?>?v=1" rel="stylesheet">
+<link href="<?= asset('css/style.css') ?>?v=2" rel="stylesheet">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>" data-base="<?= e(BASE_PATH) ?>" data-csrf="<?= e(csrf_token()) ?>">
 <div class="announce">Free delivery on orders over <?= e(money(setting('free_shipping_threshold', '5000'))) ?> from a single creator · Pay on delivery or M-Pesa</div>
