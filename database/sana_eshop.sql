@@ -1,9 +1,9 @@
 -- ============================================================================
 -- Sana E-Shop database export  (MySQL 5.7+ / MariaDB 10.3+, InnoDB, utf8mb4)
 -- Import with phpMyAdmin: select your (empty) database -> Import -> choose this file.
--- On XAMPP the "CREATE DATABASE" lines below create `sana_eshop` automatically.
--- On InfinityFree remove the first two statements (CREATE DATABASE / USE) or just
--- import into the database you created in the control panel.
+-- XAMPP: first create an empty database named sana_eshop in phpMyAdmin, select it, then import.
+-- InfinityFree: select the database you created in the control panel, then import -
+-- no editing of this file is needed.
 --
 -- DEFAULT LOGINS (CHANGE BEFORE DEPLOYING - see README.md):
 --   Admin    admin@sanaaeshop.co.ke     / Admin@12345
@@ -11,8 +11,6 @@
 --   Pending  pending@sanaaeshop.co.ke   / Seller@12345   (application awaiting approval)
 --   Customer customer@sanaaeshop.co.ke  / Customer@12345
 -- ============================================================================
-CREATE DATABASE IF NOT EXISTS `sana_eshop` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `sana_eshop`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

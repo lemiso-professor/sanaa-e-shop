@@ -18,7 +18,7 @@ A multi-vendor marketplace for Kenyan creators, built with plain PHP 8, MySQL (P
 
 1. Install XAMPP and open the **XAMPP Control Panel**. Start **Apache** and **MySQL**.
 2. Copy this folder to `C:\xampp\htdocs\sana-eshop` (any folder name works; the URL base is detected automatically).
-3. Open `http://localhost/phpmyadmin`, click **Import**, choose `database/sana_eshop.sql` and click **Go**. The file creates the `sana_eshop` database and loads the sample data.
+3. Open `http://localhost/phpmyadmin`, create an empty database named `sana_eshop` (collation `utf8mb4_unicode_ci`), select it, then **Import** `database/sana_eshop.sql`.
 4. Check `config/database.php`. The defaults (`localhost`, `root`, empty password, `sana_eshop`) work for XAMPP.
 5. Open `http://localhost/sana-eshop/`.
 
@@ -26,7 +26,7 @@ A multi-vendor marketplace for Kenyan creators, built with plain PHP 8, MySQL (P
 
 1. **Create an account** and a hosting account at infinityfree.com. Note your domain, for example `yourname.infinityfreeapp.com`.
 2. **Create the database:** in the control panel open **MySQL Databases**, create a database and note the host (like `sql123.infinityfree.com`), user (like `if0_12345678`), password and full database name (like `if0_12345678_sana`).
-3. **Import:** open **phpMyAdmin** from the control panel and select your database. Open `database/sana_eshop.sql` in a text editor and **delete the first two statements** (`CREATE DATABASE …` and `USE …`). Save it, then use **Import** to upload it.
+3. **Import:** open **phpMyAdmin** from the control panel, click your database in the left list, then **Import** and upload `database/sana_eshop.sql`. No editing is needed.
 4. **Edit config before uploading:**
    - `config/database.php`: set `DB_HOST`, `DB_NAME`, `DB_USER` and `DB_PASS` to your live values.
    - `config/config.php`: set `APP_DEBUG` to `false`. Optionally set `APP_URL` to `'https://yourname.infinityfreeapp.com'`. Leave it empty to auto-detect.
