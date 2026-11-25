@@ -23,7 +23,3 @@ jobs:
             database/**
             docs/**
             config/config.local.php
-            uploads/products/**
-            !uploads/products/demo-*.svg
-            uploads/shops/**
-            uploads/applications/**
