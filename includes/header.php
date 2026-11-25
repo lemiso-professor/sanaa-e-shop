@@ -39,7 +39,7 @@ $notifN = $user ? unread_notifications() : 0;
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle <?= $navActive === 'cats' ? 'active' : '' ?>" href="#" data-bs-toggle="dropdown">Categories</a>
               <ul class="dropdown-menu">
-                <?php foreach ($navCats as $c): ?><li><a class="dropdown-item" href="<?= url('products.php?category=' . urlencode($c['slug'])) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+                <?php foreach ($navCats as $navCat): ?><li><a class="dropdown-item" href="<?= url('products.php?category=' . urlencode($navCat['slug'])) ?>"><?= e($navCat['name']) ?></a></li><?php endforeach; ?>
               </ul>
             </li>
             <li class="nav-item"><a class="nav-link <?= $navActive === 'creators' ? 'active' : '' ?>" href="<?= url('creators.php') ?>">Creators</a></li>
