@@ -1,0 +1,10 @@
+# Uploaded files must never execute as scripts.
+<FilesMatch "\.(php|phtml|php[0-9]|phps|phar|pl|py|cgi|sh|asp|aspx|jsp|htaccess)$">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Deny from all
+</IfModule>
+</FilesMatch>
+AddType text/plain .php .phtml .phar

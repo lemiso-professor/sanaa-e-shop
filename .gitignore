@@ -1,0 +1,18 @@
+# User uploads (keep demo art and folder guards)
+uploads/products/*
+!uploads/products/demo-*.svg
+!uploads/products/.htaccess
+!uploads/products/index.html
+uploads/shops/*
+!uploads/shops/.htaccess
+!uploads/shops/index.html
+uploads/applications/*
+!uploads/applications/.htaccess
+!uploads/applications/index.html
+# Local files
+*.log
+.DS_Store
+Thumbs.db
+
+# Live-server secrets
+config/config.local.php
