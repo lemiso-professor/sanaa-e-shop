@@ -53,6 +53,8 @@ Without it, uploaded photos are saved on the web server. With it, photos go to C
 ### Extra demo products
 `database/more_products.sql` adds 10 more demo products (ids 13-22) (3 public products in every category). On a fresh install they are already inside `sana_eshop.sql`. On a database that is already imported, import only `more_products.sql`.
 
+**Already-imported live database?** Import the single file `database/live_update.sql` (adds products 13-22 and the real photos). Safe to run twice.
+
 ### Free-hosting advice
 - InfinityFree is fine for a school demo. Limits to expect: no outgoing email (the app sends none), a daily hit cap, uploads capped by the host, and occasional short downtime. A *browser security check* page may appear on first visit because of their bot protection, so open the site in a normal browser rather than testing it with scripts.
 - The database lives on a separate host, so you cannot connect to it from your PC. Use their phpMyAdmin.
@@ -101,6 +103,6 @@ database/   sana_eshop.sql
 - [ ] Resize to a phone width and check the menu drawer, cards, tables and dashboard sidebar.
 
 ## Notes
-- Demo product pictures are generated illustrations in `uploads/products/demo-*.svg`. Sellers upload real photographs for their own products.
+- Demo product pictures: 10 are real photographs from [Unsplash](https://unsplash.com) (free licence, linked from images.unsplash.com); the rest are original generated illustrations in `uploads/products/demo-*.svg`. Sellers upload their own photographs (stored on Cloudinary when configured).
 - Bootstrap, Font Awesome and Chart.js are loaded from public CDNs. The system font stack (SF Pro, Inter, Segoe UI) is used with no web-font dependency.
 - No real payment gateway is integrated by design. Payments are recorded manually by the administrator.
