@@ -40,7 +40,7 @@ $inv = fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
 <div class="container py-4 py-lg-5">
   <div class="row g-5">
     <div class="col-lg-5">
-      <span class="eyebrow">Ride with Sana E-Shop</span>
+      <span class="eyebrow">Ride with Sanaa E-Shop</span>
       <h1 class="mt-2 mb-3" style="font-size:clamp(2rem,4vw,3rem)">Deliver. Earn. Build your name.</h1>
       <p class="text-muted mb-4">Customers can choose you to deliver their orders. The more deliveries you complete, the more you stand out, and top riders get a <strong>Recommended</strong> badge.</p>
       <ul class="list-unstyled">

@@ -76,7 +76,7 @@ $inv = fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
-        <h6 class="mt-4 mb-1"><i class="fa-solid fa-motorcycle me-1 text-terracotta"></i> Sana riders</h6>
+        <h6 class="mt-4 mb-1"><i class="fa-solid fa-motorcycle me-1 text-terracotta"></i> Sanaa riders</h6>
         <p class="small text-muted mb-2">Approved local riders in your county. Recommended riders have a proven delivery record.</p>
         <div class="d-grid gap-2" id="riderList">
           <?php foreach ($riders as $r): ?>

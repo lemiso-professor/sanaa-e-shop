@@ -44,7 +44,7 @@ $notifN = $user ? unread_notifications() : 0;
             </li>
             <li class="nav-item"><a class="nav-link <?= $navActive === 'creators' ? 'active' : '' ?>" href="<?= url('creators.php') ?>">Creators</a></li>
             <li class="nav-item"><a class="nav-link <?= $navActive === 'sell' ? 'active' : '' ?>" href="<?= url('become-seller.php') ?>">Sell on Sana</a></li>
-            <li class="nav-item d-lg-none d-xxl-block"><a class="nav-link <?= $navActive === 'ride' ? 'active' : '' ?>" href="<?= url('become-rider.php') ?>">Ride with Sana</a></li>
+            <li class="nav-item d-lg-none d-xxl-block"><a class="nav-link <?= $navActive === 'ride' ? 'active' : '' ?>" href="<?= url('become-rider.php') ?>">Ride with Sanaa</a></li>
           </ul>
           <form class="nav-search" action="<?= url('products.php') ?>" method="get" role="search">
             <i class="fa-solid fa-magnifying-glass"></i>
