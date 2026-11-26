@@ -13,6 +13,9 @@ define('APP_NAME', 'Sana E-Shop');
 define('APP_TAGLINE', 'Discover Kenyan Creativity. Shop Without Borders.');
 defined('APP_URL') || define('APP_URL', '');
 defined('APP_DEBUG') || define('APP_DEBUG', true);   // live hosting: set false in config/config.local.php
+// Cloudinary image hosting (optional): set both in config.local.php to store uploads on Cloudinary.
+defined('CLOUDINARY_CLOUD_NAME') || define('CLOUDINARY_CLOUD_NAME', '');
+defined('CLOUDINARY_UPLOAD_PRESET') || define('CLOUDINARY_UPLOAD_PRESET', '');
 define('CURRENCY', 'KES');
 define('ROOT_PATH', str_replace('\\', '/', dirname(__DIR__)));
 define('UPLOAD_PATH', ROOT_PATH . '/uploads');

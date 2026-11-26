@@ -7,3 +7,7 @@ define('DB_USER', 'if0_XXXXXXXX');
 define('DB_PASS', 'your-database-password');
 define('APP_DEBUG', false);
 // define('APP_URL', 'https://yourname.infinityfreeapp.com');
+
+// Cloudinary (free image hosting). Cloud name + UNSIGNED upload preset only; no API secret needed.
+// define('CLOUDINARY_CLOUD_NAME', 'your-cloud-name');
+// define('CLOUDINARY_UPLOAD_PRESET', 'sana_unsigned');

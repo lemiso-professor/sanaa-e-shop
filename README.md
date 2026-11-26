@@ -39,6 +39,20 @@ A multi-vendor marketplace for Kenyan creators, built with plain PHP 8, MySQL (P
    ```
 7. Log in as admin and change the default password (Settings).
 
+### Cloudinary image hosting (optional, free)
+Without it, uploaded photos are saved on the web server. With it, photos go to Cloudinary and the database stores only the link, which saves hosting space.
+1. Create a free account at cloudinary.com and note your **Cloud name** (Dashboard).
+2. Go to **Settings → Upload → Upload presets → Add upload preset**. Set **Signing mode** to **Unsigned**, name it (for example `sana_unsigned`) and save. No API key or secret is needed.
+3. In `config/config.local.php` on the server add:
+   ```php
+   define('CLOUDINARY_CLOUD_NAME', 'your-cloud-name');
+   define('CLOUDINARY_UPLOAD_PRESET', 'sana_unsigned');
+   ```
+4. Upload a product photo as a seller. If Cloudinary is unreachable, the app falls back to saving on the server, so nothing breaks.
+
+### Extra demo products
+`database/more_products.sql` adds 10 more demo products (ids 13-22) (3 public products in every category). On a fresh install they are already inside `sana_eshop.sql`. On a database that is already imported, import only `more_products.sql`.
+
 ### Free-hosting advice
 - InfinityFree is fine for a school demo. Limits to expect: no outgoing email (the app sends none), a daily hit cap, uploads capped by the host, and occasional short downtime. A *browser security check* page may appear on first visit because of their bot protection, so open the site in a normal browser rather than testing it with scripts.
 - The database lives on a separate host, so you cannot connect to it from your PC. Use their phpMyAdmin.

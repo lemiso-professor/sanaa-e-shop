@@ -7,6 +7,7 @@ function url(string $path = ''): string { return BASE_PATH . '/' . ltrim($path, 
 function asset(string $path): string { return url('assets/' . ltrim($path, '/')); }
 function upload_url(string $folder, ?string $file): string
 {
+    if ($file && preg_match('#^https://#i', $file)) return $file;   // stored on Cloudinary
     return $file ? url("uploads/$folder/" . rawurlencode($file)) : asset('img/placeholder.svg');
 }
 
@@ -153,11 +154,28 @@ function save_image(array $file, string $folder): array
     if (!isset($allowed[$ext])) return [null, 'Only JPG, PNG, WEBP or GIF images are allowed.'];
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     if ($mime !== $allowed[$ext] || @getimagesize($file['tmp_name']) === false) return [null, 'The file is not a valid image.'];
+    // Cloudinary (free image hosting): store only the returned link. Falls back to local disk on any problem.
+    if ($url = cloudinary_upload($file['tmp_name'], $folder)) return [$url, null];
     $dir = UPLOAD_PATH . '/' . $folder;
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $name = bin2hex(random_bytes(12)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
     if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) return [null, 'Could not save the uploaded file.'];
     return [$name, null];
+}
+/** Unsigned upload to Cloudinary. Needs only CLOUDINARY_CLOUD_NAME + CLOUDINARY_UPLOAD_PRESET (no secret). Returns the https URL or null. */
+function cloudinary_upload(string $tmp, string $folder): ?string
+{
+    if (CLOUDINARY_CLOUD_NAME === '' || CLOUDINARY_UPLOAD_PRESET === '' || !function_exists('curl_init')) return null;
+    $ch = curl_init('https://api.cloudinary.com/v1_1/' . rawurlencode(CLOUDINARY_CLOUD_NAME) . '/image/upload');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_POSTFIELDS => ['file' => new CURLFile($tmp), 'upload_preset' => CLOUDINARY_UPLOAD_PRESET, 'folder' => 'sana-eshop/' . $folder],
+    ]);
+    $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $j = $res ? json_decode((string)$res, true) : null;
+    if ($code === 200 && !empty($j['secure_url']) && str_starts_with($j['secure_url'], 'https://res.cloudinary.com/')) return $j['secure_url'];
+    error_log('Cloudinary upload failed: ' . $code . ' ' . ($j['error']['message'] ?? 'no response'));
+    return null;
 }
 function delete_upload(string $folder, ?string $file): void
 {
