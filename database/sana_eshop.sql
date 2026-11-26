@@ -13,11 +13,11 @@
 -- ============================================================================
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
-
+-- do not run directly on live production without backup
 DROP TABLE IF EXISTS notifications, settings, reviews, shipping_details, payments, order_items, seller_orders, orders,
   wishlists, cart_items, carts, product_images, products, categories, seller_shops, seller_applications,
   shipping_addresses, customer_profiles, users;
-
+-- stores authentticattions and accounts status for sellers, customers and admins
 CREATE TABLE users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   role ENUM('customer','seller','admin') NOT NULL DEFAULT 'customer',
