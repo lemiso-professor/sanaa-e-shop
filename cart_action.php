@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 if (!is_post()) redirect('cart.php');
 
-$ajax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
+$ajax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch' || ($_POST['ajax'] ?? '') === '1';
 $back = safe_next(post('back'), 'cart.php');
 function respond(bool $ok, string $msg, string $back, bool $ajax): never
 {

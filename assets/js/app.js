@@ -50,8 +50,13 @@
     e.preventDefault();
     const btn = f.querySelector('button[type=submit]');
     btn && btn.classList.add('is-loading');
-    fetch(f.action, { method: 'POST', body: new FormData(f), headers: { 'X-Requested-With': 'fetch', 'Accept': 'application/json' }, credentials: 'same-origin' })
-      .then(r => r.json().catch(() => ({ ok: false, message: 'Unexpected response.' })).then(j => ({ r, j })))
+    // No custom headers (some hosts reject them); the server recognises the "ajax" field instead.
+    const data = new FormData(f); data.append('ajax', '1');
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), 15000);
+    // getAttribute: forms with a field named "action" shadow the f.action property.
+    fetch(f.getAttribute('action') || location.href, { method: 'POST', body: data, headers: { 'Accept': 'application/json' }, credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+      .then(r => r.json().catch(() => ({ ok: false, message: 'Unexpected response. Please refresh the page.' })).then(j => ({ r, j })))
       .then(({ r, j }) => {
         if (j.login) { window.location = j.login; return; }
         toast(j.message || (j.ok ? 'Done' : 'Something went wrong'), j.ok ? 'success' : 'error');
@@ -61,8 +66,11 @@
           if (ic) { ic.className = (j.active ? 'fa-solid' : 'fa-regular') + ' fa-heart'; } if (bt) bt.classList.toggle('is-active', !!j.active);
         }
       })
-      .catch(() => toast('Network problem. Please try again.', 'error'))
-      .finally(() => btn && btn.classList.remove('is-loading'));
+      .catch(() => {
+        // The background request never got an answer: fall back to a normal form submit so the action still works.
+        f.removeAttribute('data-ajax'); HTMLFormElement.prototype.submit.call(f);
+      })
+      .finally(() => { timer && clearTimeout(timer); btn && btn.classList.remove('is-loading'); });
   });
 
   // ---- Quantity steppers ----
