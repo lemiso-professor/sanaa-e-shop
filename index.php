@@ -80,6 +80,20 @@ include __DIR__ . '/includes/header.php';
   </div>
 </section>
 
+<section class="section pt-0">
+  <div class="container">
+    <div class="panel d-flex flex-column flex-md-row align-items-md-center gap-4 p-4 p-lg-5" style="background:var(--forest-100)">
+      <div class="text-forest" style="font-size:2.6rem"><i class="fa-solid fa-motorcycle"></i></div>
+      <div class="flex-grow-1">
+        <span class="eyebrow">For riders</span>
+        <h2 class="mt-1 mb-2" style="font-size:clamp(1.5rem,3vw,2.2rem)">Ride with Sanaa. Deliver and earn.</h2>
+        <p class="text-muted mb-0">Do you have a motorbike, bicycle or van? Apply to become a delivery rider. Customers in your county can choose you at checkout, and top riders get a Recommended badge.</p>
+      </div>
+      <a class="btn btn-brand btn-lg text-nowrap" href="<?= url('become-rider.php') ?>">Become a rider <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+
 <?php if ($shops): ?>
 <section class="section pt-0">
   <div class="container">

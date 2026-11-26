@@ -16,7 +16,7 @@ $notifN = $user ? unread_notifications() : 0;
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-<link href="<?= asset('css/style.css') ?>?v=4" rel="stylesheet">
+<link href="<?= asset('css/style.css') ?>?v=5" rel="stylesheet">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>" data-base="<?= e(BASE_PATH) ?>" data-csrf="<?= e(csrf_token()) ?>">
 <div class="announce">Free delivery on orders over <?= e(money(setting('free_shipping_threshold', '5000'))) ?> from a single creator · Pay on delivery or M-Pesa</div>
@@ -44,7 +44,7 @@ $notifN = $user ? unread_notifications() : 0;
             </li>
             <li class="nav-item"><a class="nav-link <?= $navActive === 'creators' ? 'active' : '' ?>" href="<?= url('creators.php') ?>">Creators</a></li>
             <li class="nav-item"><a class="nav-link <?= $navActive === 'sell' ? 'active' : '' ?>" href="<?= url('become-seller.php') ?>">Sell on Sana</a></li>
-            <li class="nav-item d-lg-none d-xxl-block"><a class="nav-link <?= $navActive === 'ride' ? 'active' : '' ?>" href="<?= url('become-rider.php') ?>">Ride with Sanaa</a></li>
+            <li class="nav-item d-lg-none d-xl-block"><a class="nav-link <?= $navActive === 'ride' ? 'active' : '' ?>" href="<?= url('become-rider.php') ?>">Ride with Sanaa</a></li>
           </ul>
           <form class="nav-search" action="<?= url('products.php') ?>" method="get" role="search">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -61,7 +61,7 @@ $notifN = $user ? unread_notifications() : 0;
                 <ul class="dropdown-menu dropdown-menu-end">
                   <li class="dropdown-header"><?= e($user['full_name']) ?><br><small class="text-muted"><?= e(ucfirst($user['role'])) ?></small></li>
                   <li><a class="dropdown-item" href="<?= url(home_for($user)) ?>"><i class="fa-solid fa-gauge me-2"></i><?= $user['role'] === 'customer' ? 'My account' : 'Dashboard' ?></a></li>
-                  <?php if ($user['role'] === 'customer'): ?><li><a class="dropdown-item" href="<?= url('customer/orders.php') ?>"><i class="fa-solid fa-box me-2"></i>My orders</a></li><?php endif; ?>
+                  <?php if ($user['role'] === 'customer'): ?><li><a class="dropdown-item" href="<?= url('customer/orders.php') ?>"><i class="fa-solid fa-box me-2"></i>My orders</a></li><li><a class="dropdown-item" href="<?= url(current_rider() ? 'rider/index.php' : 'become-rider.php') ?>"><i class="fa-solid fa-motorcycle me-2"></i><?= current_rider() ? 'Rider dashboard' : 'Become a rider' ?></a></li><?php endif; ?>
                   <li><a class="dropdown-item" href="<?= url('notifications.php') ?>"><i class="fa-regular fa-bell me-2"></i>Notifications <?= $notifN ? '<span class="badge bg-terracotta ms-1">' . $notifN . '</span>' : '' ?></a></li>
                   <li><hr class="dropdown-divider"></li>
                   <li><form method="post" action="<?= url('logout.php') ?>"><?= csrf_field() ?><button class="dropdown-item" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log out</button></form></li>
