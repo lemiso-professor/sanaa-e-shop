@@ -8,7 +8,7 @@ if (array_filter($c['lines'], fn($l) => !$l['purchasable'])) { flash('warning', 
 $addresses = rows('SELECT * FROM shipping_addresses WHERE user_id = ? ORDER BY is_default DESC, id', [$u['id']]);
 $def = $addresses[0] ?? null;
 $errors = [];
-$v = ['name' => $u['full_name'], 'phone' => $u['phone'], 'email' => $u['email'], 'county' => $def['county'] ?? '', 'town' => $def['town'] ?? '', 'address' => $def['address'] ?? '', 'notes' => '', 'payment_method' => 'mpesa'];
+$v = ['name' => $u['full_name'], 'phone' => $u['phone'], 'email' => $u['email'], 'county' => $def['county'] ?? '', 'town' => $def['town'] ?? '', 'address' => $def['address'] ?? '', 'notes' => '', 'payment_method' => 'mpesa', 'delivery' => 'std'];
 if ($def) { $v['name'] = $def['recipient']; $v['phone'] = $def['phone']; }
 
 if (is_post()) {
@@ -20,6 +20,7 @@ if (is_post()) {
     if (strlen($v['town']) < 2) $errors['town'] = 'Please enter your town or area.';
     if (strlen($v['address']) < 5) $errors['address'] = 'Please enter a delivery address.';
     if (!in_array($v['payment_method'], ['cod', 'mpesa'], true)) $errors['payment_method'] = 'Choose a payment method.';
+    if ($dvErr = resolve_delivery($v['delivery'], $v['county'])['error']) $errors['delivery'] = $dvErr;
     $v['notes'] = mb_substr($v['notes'], 0, 500);
     if (!$errors) {
         [$orderId, $err] = place_order($u, $v);
@@ -33,6 +34,7 @@ if (is_post()) {
 }
 $pageTitle = 'Checkout';
 include __DIR__ . '/includes/header.php';
+$couriers = courier_options(); $riders = riders_for_checkout((int)$u['id']); $nSellers = max(1, count($c['by_shop']));
 $f = fn($k) => e($v[$k]);
 $inv = fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
 ?>
@@ -57,6 +59,37 @@ $inv = fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
           <?php if (!$addresses): ?><div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="save_address" value="1" id="saveAddr" checked><label class="form-check-label small" for="saveAddr">Save this address to my account</label></div></div><?php endif; ?>
         </div>
       </div>
+      <div class="panel mb-4" id="deliveryPanel">
+        <h3 class="mb-1">Delivery method</h3>
+        <p class="small text-muted mb-3">Choose who delivers your order. Courier and rider fees are charged per seller parcel (<?= $nSellers ?> in this order).</p>
+        <?= field_error($errors, 'delivery') ?>
+        <div class="d-grid gap-2">
+          <label class="pay-option"><input class="form-check-input mt-1" type="radio" name="delivery" value="std" data-ship="<?= (float)$c['shipping'] ?>" <?= $v['delivery'] === 'std' ? 'checked' : '' ?>><span><strong>Standard delivery</strong><span class="d-block small text-muted">Sana E-Shop standard rate &middot; <?= $c['shipping'] > 0 ? money($c['shipping']) : 'Free' ?></span></span></label>
+        </div>
+        <?php if ($couriers): ?>
+        <h6 class="mt-4 mb-2"><i class="fa-solid fa-truck-fast me-1 text-terracotta"></i> Trusted courier companies</h6>
+        <div class="d-grid gap-2">
+          <?php foreach ($couriers as $o): ?>
+          <label class="pay-option"><input class="form-check-input mt-1" type="radio" name="delivery" value="opt-<?= (int)$o['id'] ?>" data-ship="<?= (float)$o['fee'] * $nSellers ?>" <?= $v['delivery'] === 'opt-' . $o['id'] ? 'checked' : '' ?>>
+            <span class="flex-grow-1"><strong><?= e($o['name']) ?></strong><span class="d-block small text-muted"><?= e($o['description']) ?><?= $o['eta'] ? ' &middot; ' . e($o['eta']) : '' ?></span></span>
+            <span class="fw-semibold text-nowrap"><?= money($o['fee']) ?></span></label>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        <h6 class="mt-4 mb-1"><i class="fa-solid fa-motorcycle me-1 text-terracotta"></i> Sana riders</h6>
+        <p class="small text-muted mb-2">Approved local riders in your county. Recommended riders have a proven delivery record.</p>
+        <div class="d-grid gap-2" id="riderList">
+          <?php foreach ($riders as $r): ?>
+          <label class="pay-option" data-rider-county="<?= e($r['county']) ?>"><input class="form-check-input mt-1" type="radio" name="delivery" value="rider-<?= (int)$r['id'] ?>" data-ship="<?= (float)$r['fee'] * $nSellers ?>" <?= $v['delivery'] === 'rider-' . $r['id'] ? 'checked' : '' ?>>
+            <span class="flex-grow-1"><strong><?= e($r['full_name']) ?></strong>
+              <?php if ($r['recommended']): ?><span class="badge bg-success ms-1"><i class="fa-solid fa-thumbs-up me-1"></i>Recommended</span><?php endif; ?>
+              <span class="d-block small text-muted"><?= e(RIDER_VEHICLES[$r['vehicle_type']] ?? '') ?> &middot; <?= e($r['town']) ?>, <?= e($r['county']) ?> &middot; <?= (int)$r['delivered'] ?> deliver<?= (int)$r['delivered'] === 1 ? 'y' : 'ies' ?> &middot; rider since <?= e(date('M Y', strtotime($r['created_at']))) ?></span>
+              <?php if ($r['coverage']): ?><span class="d-block small text-muted">Covers: <?= e($r['coverage']) ?></span><?php endif; ?></span>
+            <span class="fw-semibold text-nowrap"><?= money($r['fee']) ?></span></label>
+          <?php endforeach; ?>
+        </div>
+        <p class="small text-muted mt-2 mb-0" id="noRiders" hidden>No riders are available in the selected county yet. Please choose standard delivery or a courier company.</p>
+      </div>
       <div class="panel">
         <h3 class="mb-3">Payment method</h3>
         <?= field_error($errors, 'payment_method') ?>
@@ -73,11 +106,38 @@ $inv = fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
       <?php endforeach; ?>
       <hr>
       <div class="summary-row"><span>Subtotal</span><span><?= money($c['subtotal']) ?></span></div>
-      <div class="summary-row"><span>Shipping (<?= count($c['by_shop']) ?> seller<?= count($c['by_shop']) > 1 ? 's' : '' ?>)</span><span><?= money($c['shipping']) ?></span></div>
-      <div class="summary-row total"><span>Total</span><span><?= money($c['total']) ?></span></div>
+      <div class="summary-row"><span>Delivery (<?= count($c['by_shop']) ?> seller<?= count($c['by_shop']) > 1 ? 's' : '' ?>)</span><span id="shipAmt" data-std="<?= (float)$c['shipping'] ?>"><?= money($c['shipping']) ?></span></div>
+      <div class="summary-row total"><span>Total</span><span id="totalAmt" data-sub="<?= (float)$c['subtotal'] ?>"><?= money($c['total']) ?></span></div>
       <button class="btn btn-brand btn-lg w-100 mt-3" type="submit">Place order</button>
       <p class="small text-muted mt-3 mb-0 text-center"><i class="fa-solid fa-lock me-1"></i>Stock is re-checked when you place the order.</p>
     </div></div>
   </form>
 </div>
+<script>
+// Live delivery fee/total, and only show riders who serve the selected county.
+(function () {
+  const form = document.querySelector('form.row'); if (!form) return;
+  const ship = document.getElementById('shipAmt'), total = document.getElementById('totalAmt');
+  const sub = parseFloat(total.dataset.sub), county = form.querySelector('[name=county]'), none = document.getElementById('noRiders');
+  const fmt = n => 'KES ' + Math.round(n).toLocaleString('en-US');
+  function update() {
+    const r = form.querySelector('input[name=delivery]:checked');
+    const s = r ? parseFloat(r.dataset.ship) : parseFloat(ship.dataset.std);
+    ship.textContent = s > 0 ? fmt(s) : 'Free'; total.textContent = fmt(sub + s);
+  }
+  function filterRiders() {
+    let shown = 0;
+    form.querySelectorAll('[data-rider-county]').forEach(l => {
+      const match = l.dataset.riderCounty === county.value; l.hidden = !match; if (match) shown++;
+      const i = l.querySelector('input'); if (!match && i.checked) form.querySelector('input[name=delivery][value=std]').checked = true;
+    });
+    if (none) none.hidden = shown > 0;
+    update();
+  }
+  form.querySelectorAll('input[name=delivery]').forEach(r => r.addEventListener('change', update));
+  county.addEventListener('change', filterRiders);
+  const saved = document.getElementById('savedAddress'); if (saved) saved.addEventListener('change', () => setTimeout(filterRiders, 0));
+  filterRiders();
+})();
+</script>
 <?php include __DIR__ . '/includes/footer.php'; ?>

@@ -111,6 +111,7 @@ textarea.form-control { min-height: 110px; }
 .site-nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(245,243,237,.86); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); pointer-events: none; }
 html, body { overflow-x: clip; }
 .site-nav .navbar { padding: .7rem 0; }
+.site-nav .nav-link, .site-nav .brand__text { white-space: nowrap; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--forest); font-weight: 600; letter-spacing: -.02em; }
 .brand__text { font-size: 1.3rem; } .brand__text em { font-style: normal; color: var(--terracotta); font-weight: 500; }
 .brand:hover { color: var(--forest); } .brand--light, .brand--light:hover { color: var(--white); } .brand--light em { color: #E5A98B; }

@@ -39,20 +39,29 @@ function place_order(array $user, array $d): array
             $byShop[$p['shop_id']]['sub'] = ($byShop[$p['shop_id']]['sub'] ?? 0) + $p['price'] * $qty;
             $subtotal += $p['price'] * $qty;
         }
+        // Delivery: standard marketplace rate, a courier company or a chosen rider (fixed fee per seller parcel).
+        $dv = resolve_delivery((string)($d['delivery'] ?? 'std'), (string)$d['county']);
+        if ($dv['error']) throw new RuntimeException($dv['error']);
         $shipping = 0;
-        foreach ($byShop as $sid => $s) { $byShop[$sid]['ship'] = shipping_for_subtotal($s['sub']); $shipping += $byShop[$sid]['ship']; }
+        foreach ($byShop as $sid => $s) {
+            $byShop[$sid]['ship'] = $dv['fee'] === null ? shipping_for_subtotal($s['sub']) : (float)$dv['fee'];
+            $shipping += $byShop[$sid]['ship'];
+        }
         $total = $subtotal + $shipping;
         $number = 'SE' . date('ymd') . strtoupper(bin2hex(random_bytes(3)));
 
-        q('INSERT INTO orders (order_number, user_id, customer_name, phone, email, county, town, address, notes, payment_method, subtotal, shipping_total, total)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-          [$number, $user['id'], $d['name'], $d['phone'], $d['email'], $d['county'], $d['town'], $d['address'], $d['notes'], $d['payment_method'], $subtotal, $shipping, $total]);
+        q('INSERT INTO orders (order_number, user_id, customer_name, phone, email, county, town, address, notes, payment_method, subtotal, shipping_total, total, delivery_label, delivery_option_id, rider_id)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          [$number, $user['id'], $d['name'], $d['phone'], $d['email'], $d['county'], $d['town'], $d['address'], $d['notes'], $d['payment_method'], $subtotal, $shipping, $total,
+           $dv['label'], $dv['option_id'], $dv['rider_id']]);
         $orderId = (int)$pdo->lastInsertId();
 
         foreach ($byShop as $sid => $s) {
             q('INSERT INTO seller_orders (order_id, shop_id, subtotal, shipping_fee, total) VALUES (?,?,?,?,?)',
               [$orderId, $sid, $s['sub'], $s['ship'], $s['sub'] + $s['ship']]);
             $soId = (int)$pdo->lastInsertId();
+            // The seller sees the chosen courier/rider straight away (it is pre-filled as the dispatch courier).
+            if ($dv['fee'] !== null) q('INSERT INTO shipping_details (seller_order_id, courier) VALUES (?,?)', [$soId, $dv['label']]);
             foreach ($s['items'] as $it) {
                 $p = $it['p'];
                 $upd = q('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?', [$it['qty'], $p['id'], $it['qty']]);
@@ -71,7 +80,8 @@ function place_order(array $user, array $d): array
         throw $e;
     }
     cart_clear();
-    foreach ($byShop as $s) notify((int)$s['seller_user'], 'New order received', "Order $number has items from your shop.", 'seller/orders.php');
+    foreach ($byShop as $s) notify((int)$s['seller_user'], 'New order received', "Order $number has items from your shop." . ($dv['fee'] !== null ? ' Delivery: ' . $dv['label'] . '.' : ''), 'seller/orders.php');
+    if ($dv['rider_id']) notify((int)val('SELECT user_id FROM riders WHERE id = ?', [$dv['rider_id']]), 'New delivery job', "Order $number was assigned to you for delivery in {$d['town']}.", 'rider/index.php');
     notify_admins('New order placed', "Order $number - " . money($total), 'admin/order.php?id=' . $orderId);
     notify((int)$user['id'], 'Order placed', "Your order $number was received. Sellers will confirm it shortly.", 'customer/order.php?id=' . $orderId);
     return [$orderId, null];

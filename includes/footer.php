@@ -14,6 +14,7 @@
       <div class="col-6 col-lg-2"><h6>Sana E-Shop</h6><ul>
         <li><a href="<?= url('creators.php') ?>">Our creators</a></li>
         <li><a href="<?= url('become-seller.php') ?>">Become a seller</a></li>
+        <li><a href="<?= url('become-rider.php') ?>">Become a rider</a></li>
         <li><a href="<?= url('login.php') ?>">Log in</a></li>
         <li><a href="<?= url('register.php') ?>">Create account</a></li>
       </ul></div>

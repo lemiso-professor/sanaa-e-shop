@@ -1,7 +1,7 @@
 <?php
 /**
- * Dashboard layout (seller + admin). Set before including:
- *   $dash = 'admin' | 'seller';  $active = menu key;  $pageTitle = string
+ * Dashboard layout (seller + admin + rider). Set before including:
+ *   $dash = "admin" | "seller" | "rider";  $active = menu key;  $pageTitle = string
  */
 $user = current_user();
 $notifN = unread_notifications();
@@ -14,6 +14,8 @@ $menus = [
     ['categories', 'Categories', 'fa-tags', 'admin/categories.php'],
     ['orders', 'Orders', 'fa-receipt', 'admin/orders.php'],
     ['payments', 'Payments', 'fa-credit-card', 'admin/payments.php'],
+    ['riders', 'Riders', 'fa-motorcycle', 'admin/riders.php'],
+    ['delivery', 'Delivery options', 'fa-truck-fast', 'admin/delivery.php'],
     ['customers', 'Customers', 'fa-users', 'admin/customers.php'],
     ['reports', 'Reports', 'fa-file-lines', 'admin/reports.php'],
     ['settings', 'Settings', 'fa-gear', 'admin/settings.php'],
@@ -25,8 +27,13 @@ $menus = [
     ['orders', 'Orders', 'fa-receipt', 'seller/orders.php'],
     ['shop', 'Shop settings', 'fa-store', 'seller/shop.php'],
   ],
+  'rider' => [
+    ['index', 'My deliveries', 'fa-motorcycle', 'rider/index.php'],
+    ['profile', 'My profile', 'fa-user-gear', 'rider/profile.php'],
+  ],
 ][$dash];
 $pendingApps = $dash === 'admin' ? (int)val("SELECT COUNT(*) FROM seller_applications WHERE status='pending'") : 0;
+$pendingRiders = $dash === 'admin' ? (int)val("SELECT COUNT(*) FROM rider_applications WHERE status='pending'") : 0;
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -37,16 +44,16 @@ $pendingApps = $dash === 'admin' ? (int)val("SELECT COUNT(*) FROM seller_applica
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-<link href="<?= asset('css/style.css') ?>?v=2" rel="stylesheet">
+<link href="<?= asset('css/style.css') ?>?v=4" rel="stylesheet">
 </head>
 <body class="dash dash--<?= e($dash) ?>" data-base="<?= e(BASE_PATH) ?>" data-csrf="<?= e(csrf_token()) ?>">
 <aside class="sidebar" id="sidebar">
   <a class="brand brand--light" href="<?= url($dash . '/index.php') ?>"><span class="brand__text">Sana <em>E-Shop</em></span></a>
-  <div class="sidebar__role"><?= $dash === 'admin' ? 'Administration' : 'Seller studio' ?></div>
+  <div class="sidebar__role"><?= ['admin' => 'Administration', 'seller' => 'Seller studio', 'rider' => 'Rider hub'][$dash] ?? '' ?></div>
   <nav class="sidebar__nav">
     <?php foreach ($menus as [$key, $label, $icon, $href]): ?>
       <a href="<?= url($href) ?>" class="<?= ($active ?? '') === $key ? 'active' : '' ?>"><i class="fa-solid <?= $icon ?>"></i><span><?= e($label) ?></span>
-        <?php if ($key === 'applications' && $pendingApps): ?><b class="pill"><?= $pendingApps ?></b><?php endif; ?></a>
+        <?php if ($key === 'applications' && $pendingApps): ?><b class="pill"><?= $pendingApps ?></b><?php endif; ?><?php if ($key === 'riders' && $pendingRiders): ?><b class="pill"><?= $pendingRiders ?></b><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
   <div class="sidebar__foot">

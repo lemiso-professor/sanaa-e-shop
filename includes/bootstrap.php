@@ -30,6 +30,7 @@ require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/cart.php';
 require_once __DIR__ . '/orders.php';
+require_once __DIR__ . '/delivery.php';
 require_once __DIR__ . '/components.php';
 
 // Every POST request in the application must carry a valid CSRF token.

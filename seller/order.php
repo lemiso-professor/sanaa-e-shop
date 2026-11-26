@@ -70,7 +70,7 @@ include __DIR__ . '/../includes/dash_header.php';
       <dt>Name</dt><dd><?= e($so['customer_name']) ?></dd><dt>Phone</dt><dd><a href="tel:<?= e($so['phone']) ?>"><?= e($so['phone']) ?></a></dd><dt>Email</dt><dd><?= e($so['email']) ?></dd>
       <dt>Address</dt><dd><?= e($so['address']) ?><br><?= e($so['town']) ?>, <?= e($so['county']) ?></dd><?php if ($so['notes']): ?><dt>Notes</dt><dd><?= e($so['notes']) ?></dd><?php endif; ?></dl></div>
     <div class="dash-card"><h3>Payment &amp; shipping</h3><dl class="detail-list" style="grid-template-columns:90px 1fr">
-      <dt>Method</dt><dd><?= $so['payment_method'] === 'mpesa' ? 'M-Pesa' : 'Cash on delivery' ?></dd><dt>Payment</dt><dd><?= status_badge($so['payment_status']) ?></dd><dt>Ordered</dt><dd><?= dt($so['ordered_at']) ?></dd>
+      <dt>Method</dt><dd><?= $so['payment_method'] === 'mpesa' ? 'M-Pesa' : 'Cash on delivery' ?></dd><dt>Payment</dt><dd><?= status_badge($so['payment_status']) ?></dd><dt>Ordered</dt><dd><?= dt($so["ordered_at"]) ?></dd><dt>Delivery</dt><dd><?= order_delivery_html((int)$so["order_id"]) ?></dd>
       <?php if (!empty($ship['courier'])): ?><dt>Courier</dt><dd><?= e($ship['courier']) ?></dd><?php endif; ?><?php if (!empty($ship['tracking_number'])): ?><dt>Tracking</dt><dd><?= e($ship['tracking_number']) ?></dd><?php endif; ?></dl></div>
   </div>
 </div>

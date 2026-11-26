@@ -49,7 +49,7 @@ account_start('orders', 'Order ' . $o['order_number']);
 <div class="row g-4">
   <div class="col-md-6"><div class="dash-card"><h3>Delivery details</h3><dl class="detail-list"><dt>Name</dt><dd><?= e($o['customer_name']) ?></dd><dt>Phone</dt><dd><?= e($o['phone']) ?></dd><dt>Address</dt><dd><?= e($o['address']) ?>, <?= e($o['town']) ?>, <?= e($o['county']) ?></dd><?php if ($o['notes']): ?><dt>Notes</dt><dd><?= e($o['notes']) ?></dd><?php endif; ?></dl></div></div>
   <div class="col-md-6"><div class="dash-card"><h3>Payment</h3>
-    <dl class="detail-list"><dt>Method</dt><dd><?= $o['payment_method'] === 'mpesa' ? 'M-Pesa' : 'Cash on delivery' ?></dd><dt>Status</dt><dd><?= status_badge($o['payment_status']) ?></dd><dt>Subtotal</dt><dd><?= money($o['subtotal']) ?></dd><dt>Shipping</dt><dd><?= money($o['shipping_total']) ?></dd><dt>Total</dt><dd><strong><?= money($o['total']) ?></strong></dd>
+    <dl class="detail-list"><dt>Method</dt><dd><?= $o['payment_method'] === 'mpesa' ? 'M-Pesa' : 'Cash on delivery' ?></dd><dt>Status</dt><dd><?= status_badge($o['payment_status']) ?></dd><dt>Subtotal</dt><dd><?= money($o['subtotal']) ?></dd><dt>Delivery</dt><dd><?= order_delivery_html((int)$o["id"]) ?></dd><dt>Shipping</dt><dd><?= money($o["shipping_total"]) ?></dd><dt>Total</dt><dd><strong><?= money($o['total']) ?></strong></dd>
     <?php foreach ($payments as $p): if ($p['reference']): ?><dt>M-Pesa code</dt><dd><?= e($p['reference']) ?></dd><?php endif; endforeach; ?></dl></div></div>
 </div>
 <?php if (customer_can_cancel($id)): ?><div class="mt-4"><?= confirm_button(url('customer/order.php'), ['action' => 'cancel', 'id' => $id], 'Cancel order', 'Cancel this order? Items will be returned to stock.', 'btn-outline-danger') ?></div><?php endif; ?>

@@ -55,7 +55,7 @@ include __DIR__ . '/../includes/dash_header.php';
   </div>
   <div class="col-xl-4">
     <div class="dash-card mb-4"><h3>Customer</h3><dl class="detail-list" style="grid-template-columns:80px 1fr"><dt>Name</dt><dd><a href="<?= url('admin/customer.php?id=' . (int)$o['user_id']) ?>"><?= e($o['customer_name']) ?></a></dd><dt>Phone</dt><dd><?= e($o['phone']) ?></dd><dt>Email</dt><dd><?= e($o['email']) ?></dd><dt>Deliver</dt><dd><?= e($o['address']) ?>, <?= e($o['town']) ?>, <?= e($o['county']) ?></dd><?php if ($o['notes']): ?><dt>Notes</dt><dd><?= e($o['notes']) ?></dd><?php endif; ?></dl></div>
-    <div class="dash-card"><h3>Totals</h3><div class="summary-row"><span>Subtotal</span><span><?= money($o['subtotal']) ?></span></div><div class="summary-row"><span>Shipping</span><span><?= money($o['shipping_total']) ?></span></div><div class="summary-row total"><span>Total</span><span><?= money($o['total']) ?></span></div></div>
+    <div class="dash-card"><h3>Totals</h3><div class="summary-row"><span>Subtotal</span><span><?= money($o['subtotal']) ?></span></div><div class="summary-row"><span>Shipping (<?= e($o["delivery_label"] ?? "Standard delivery") ?>)</span><span><?= money($o['shipping_total']) ?></span></div><div class="summary-row total"><span>Total</span><span><?= money($o['total']) ?></span></div></div>
   </div>
 </div>
 <?php include __DIR__ . '/../includes/dash_footer.php'; ?>
